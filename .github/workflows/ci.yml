@@ -34,11 +34,11 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - name: Resolve the workspace lock for review
+      - name: Check compatible workspace dependency updates
         run: |
-          npm install --ignore-scripts --package-lock-only --no-fund
-          node -e "const lock=require('./package-lock.json'); for(const name of ['next','react','react-dom','@fontsource/cormorant-garamond','@fontsource/sora','eslint-config-next']) console.log(name,lock.packages['node_modules/'+name]?.version)"
-          gzip -cn package-lock.json | base64 -w 4000 | sed 's/^/LOCKPART /'
+          npm update --package-lock-only --ignore-scripts --no-fund --no-audit
+          node -e "const lock=require('./package-lock.json'); for (const [name,meta] of Object.entries(lock.packages)) console.log('LOCK-ENTRY',JSON.stringify([name,meta]))"
+          npm audit --json
       - name: Install web dependencies
         run: npm ci
       - name: Lint
